@@ -1180,6 +1180,11 @@
       {
         "implementation": "B",
         "type": "map",
+        "configurationNames": [
+          "serviceMapping"
+        ],
+        "internalInputName": "serviceMappings",
+        "internalInputType": "dd-map",
         "default": null
       }
     ],
@@ -1905,6 +1910,11 @@
       {
         "implementation": "A",
         "type": "map",
+        "configurationNames": [
+          "peerServiceMapping"
+        ],
+        "internalInputName": "peerServiceMappings",
+        "internalInputType": "dd-map",
         "default": ""
       }
     ],

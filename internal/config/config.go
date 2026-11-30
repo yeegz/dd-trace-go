@@ -443,7 +443,7 @@ func loadConfig() *Config {
 	cfg.loadUniversalVersion(p)
 	cfg.loadEnv(p)
 	cfg.loadSite(p)
-	cfg.serviceMappings = p.GetMap("DD_SERVICE_MAPPING", nil, provider.ParseDDMap)
+	cfg.serviceMappings = readServiceMappings(p)
 	cfg.loadRuntimeMetrics(p)
 	cfg.loadRuntimeMetricsV2(p)
 	cfg.loadOtelSDKDisabled(p)
@@ -451,7 +451,7 @@ func loadConfig() *Config {
 	cfg.loadProfilerHotspots(p)
 	cfg.loadProfilerEndpoints(p)
 	cfg.loadPeerServiceDefaultsEnabled(p)
-	cfg.peerServiceMappings = p.GetMap("DD_TRACE_PEER_SERVICE_MAPPING", nil, provider.ParseDDMap)
+	cfg.peerServiceMappings = readPeerServiceMappings(p)
 	cfg.loadDebugAbandonedSpans(p)
 	cfg.spanTimeout = readSpanTimeout(p)
 	cfg.partialFlushMinSpans = readPartialFlushMinSpans(p, validatePartialFlushMinSpans)
@@ -1662,7 +1662,7 @@ func (c *Config) SetServiceMapping(from, to string, origin telemetry.Origin, pro
 	}
 	c.mu.Unlock()
 
-	configtelemetry.Report("DD_SERVICE_MAPPING", strings.Join(all, ","), origin)
+	configtelemetry.Report(serviceMappingKey, strings.Join(all, ","), origin)
 }
 
 // SpanAttributeSchemaVersion returns the configured DD_TRACE_SPAN_ATTRIBUTE_SCHEMA version.
@@ -1733,7 +1733,7 @@ func (c *Config) SetPeerServiceMappings(mappings map[string]string, origin telem
 	}
 	c.mu.Unlock()
 
-	configtelemetry.Report("DD_TRACE_PEER_SERVICE_MAPPING", strings.Join(all, ","), origin)
+	configtelemetry.Report(peerServiceMappingKey, strings.Join(all, ","), origin)
 }
 
 func (c *Config) SetPeerServiceMapping(from, to string, origin telemetry.Origin) {
@@ -1748,7 +1748,7 @@ func (c *Config) SetPeerServiceMapping(from, to string, origin telemetry.Origin)
 	}
 	c.mu.Unlock()
 
-	configtelemetry.Report("DD_TRACE_PEER_SERVICE_MAPPING", strings.Join(all, ","), origin)
+	configtelemetry.Report(peerServiceMappingKey, strings.Join(all, ","), origin)
 }
 
 func (c *Config) RetryInterval() time.Duration {
